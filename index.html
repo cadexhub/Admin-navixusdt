@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NavixUSDT — Admin Control Panel</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #182130;
+      --text: #f3f6fb;
+      --muted: #9aa7bd;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #fbbf24;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-text: #f87171;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 64px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 9px 14px;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #062117;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #1f2a3d;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 26px 0 14px;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .stat-big {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .plan-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .plan-on {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .plan-off {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+    }
+
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin: 10px 0 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.83rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+
+    .approved {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .rejected {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--card-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      z-index: 100;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">Navix<span>USDT</span> &bull; Admin</div>
+      <div class="nav-actions">
+        <a href="index.html" class="btn-secondary btn-sm">Open Customer Panel</a>
+        <button class="btn-secondary btn-sm" onclick="refreshAll()">Sync Now</button>
+        <button class="btn-danger btn-sm" onclick="resetTargetState()">Reset Target State</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Admin Approval &amp; Balance Control</h1>
+        <p class="muted">Approve deposits to add funds and activate 1% daily plans, or adjust customer balances directly.</p>
+      </div>
+      <div style="min-width:250px;">
+        <label for="targetAccountSelect" style="margin-top:0;">Target Customer / Session</label>
+        <select id="targetAccountSelect" onchange="onTargetAccountChange()"></select>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="card">
+        <span class="muted">Target Customer Balance</span>
+        <div class="stat-big" id="adminBalance">0.00 USDT</div>
+      </div>
+      <div class="card">
+        <span class="muted">Plan Status</span>
+        <div style="margin-top:8px;">
+          <span class="plan-pill plan-off" id="adminPlanBadge">Plan Inactive</span>
+        </div>
+        <div class="muted" id="adminPlanAmountText" style="margin-top:6px;">Active Plan: 0.00 USDT</div>
+      </div>
+      <div class="card">
+        <span class="muted">Daily Return (1%)</span>
+        <div class="stat-val" id="adminDailyRate" style="color:#34d399;">0.00 USDT/day</div>
+      </div>
+      <div class="card">
+        <span class="muted">Earned Returns</span>
+        <div class="stat-val" id="adminEarned">0.00 USDT</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="card">
+        <h3 style="font-size:1.05rem;">Manual Balance &amp; Plan Controls</h3>
+        <p class="muted">Set or add to the customer's balance and activate or update their package.</p>
+
+        <form onsubmit="applyManualBalance(event)">
+          <label for="manualBalanceInput">Set Customer Balance (USDT)</label>
+          <input id="manualBalanceInput" type="number" step="0.01" min="0" placeholder="e.g. 199.00" required />
+          <button type="submit" class="btn-primary" style="margin-top:10px;width:100%;">Update Balance</button>
+        </form>
+
+        <form onsubmit="applyManualPlan(event)" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <label for="manualPlanAmt">Activate / Set Plan Amount (USDT)</label>
+          <select id="manualPlanAmt">
+            <option value="199">199 USDT (1.99 USDT / day)</option>
+            <option value="299">299 USDT (2.99 USDT / day)</option>
+            <option value="499">499 USDT (4.99 USDT / day)</option>
+            <option value="899">899 USDT (8.99 USDT / day)</option>
+          </select>
+
+          <label for="manualPlanActive">Plan Activation</label>
+          <select id="manualPlanActive">
+            <option value="true">Active (1% Daily Return Enabled)</option>
+            <option value="false">Inactive</option>
+          </select>
+
+          <button type="submit" class="btn-secondary" style="margin-top:10px;width:100%;">Save Plan Settings</button>
+        </form>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" class="btn-primary btn-sm" onclick="creditOneDay()">Credit +1 Day (1% Return)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.05rem;">Registered Phone Accounts</h3>
+        <p class="muted">Customers registered with phone number and password in browser storage.</p>
+        <div style="overflow-x:auto;margin-top:8px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Phone</th>
+                <th>Balance</th>
+                <th>Plan</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="accountsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h3 style="font-size:1.05rem;">Deposits &amp; Activity Queue</h3>
+      <p class="muted">Approving a deposit adds its amount to the customer's balance &amp; fund and activates the plan.</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Type</th>
+              <th>Customer / Addr</th>
+              <th>Amount</th>
+              <th>TXID</th>
+              <th>Status</th>
+              <th>Admin Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminRecordsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "navixusdt_simple_state_v1";
+    const ACCOUNTS_KEY = "navixusdt_customer_accounts_v1";
+    const SESSION_KEY = "navixusdt_active_session_v1";
+
+    const defaultState = {
+      siteBalance: 0,
+      addedFund: 0,
+      dailyReturnEarned: 0,
+      activePlanAmount: 0,
+      planActive: false,
+      records: []
+    };
+
+    let selectedTarget = "ACTIVE_SESSION";
+    let currentState = structuredClone(defaultState);
+
+    function normalizePhone(raw) {
+      return String(raw || "").replace(/[^0-9+]/g, "").trim();
+    }
+
+    function loadAccounts() {
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    function loadSimpleState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveSimpleState(st) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function populateAccountDropdown() {
+      const select = document.getElementById("targetAccountSelect");
+      const accounts = loadAccounts();
+      const activePhone = normalizePhone(localStorage.getItem(SESSION_KEY) || "");
+      const phones = Object.keys(accounts);
+
+      let html = `<option value="ACTIVE_SESSION">Current Customer Panel State${activePhone ? " (" + activePhone + ")" : ""}</option>`;
+      for (const p of phones) {
+        html += `<option value="PHONE:${p}">Account: ${p}</option>`;
+      }
+      select.innerHTML = html;
+
+      if (selectedTarget.startsWith("PHONE:")) {
+        const p = selectedTarget.slice(6);
+        if (accounts[p]) select.value = selectedTarget;
+        else selectedTarget = "ACTIVE_SESSION";
+      }
+      select.value = selectedTarget;
+    }
+
+    function loadTargetState() {
+      if (selectedTarget.startsWith("PHONE:")) {
+        const phone = selectedTarget.slice(6);
+        const accounts = loadAccounts();
+        if (accounts[phone] && accounts[phone].data) {
+          currentState = { ...structuredClone(defaultState), ...accounts[phone].data };
+          return;
+        }
+      }
+      currentState = loadSimpleState();
+    }
+
+    function persistTargetState() {
+      if (selectedTarget.startsWith("PHONE:")) {
+        const phone = selectedTarget.slice(6);
+        const accounts = loadAccounts();
+        if (accounts[phone]) {
+          accounts[phone].data = structuredClone(currentState);
+          saveAccounts(accounts);
+        }
+        const activePhone = normalizePhone(localStorage.getItem(SESSION_KEY) || "");
+        if (activePhone === phone) {
+          saveSimpleState(currentState);
+        }
+      } else {
+        saveSimpleState(currentState);
+        const activePhone = normalizePhone(localStorage.getItem(SESSION_KEY) || "");
+        if (activePhone) {
+          const accounts = loadAccounts();
+          if (accounts[activePhone]) {
+            accounts[activePhone].data = structuredClone(currentState);
+            saveAccounts(accounts);
+          }
+        }
+      }
+    }
+
+    function renderStats() {
+      const bal = Number(currentState.siteBalance || 0);
+      const planAmt = Number(currentState.activePlanAmount || 0);
+      const isActive = Boolean(currentState.planActive && planAmt > 0);
+      const daily = (planAmt * 0.01).toFixed(2);
+      const earned = Number(currentState.dailyReturnEarned || 0);
+
+      document.getElementById("adminBalance").textContent = `${bal.toFixed(2)} USDT`;
+      const badge = document.getElementById("adminPlanBadge");
+      badge.className = isActive ? "plan-pill plan-on" : "plan-pill plan-off";
+      badge.textContent = isActive ? "Plan Active" : "Plan Inactive";
+      document.getElementById("adminPlanAmountText").textContent = `Active Plan: ${planAmt.toFixed(2)} USDT`;
+      document.getElementById("adminDailyRate").textContent = `${daily} USDT/day`;
+      document.getElementById("adminEarned").textContent = `${earned.toFixed(2)} USDT`;
+      document.getElementById("manualBalanceInput").value = bal.toFixed(2);
+      if (planAmt > 0) document.getElementById("manualPlanAmt").value = String(planAmt);
+      document.getElementById("manualPlanActive").value = String(isActive);
+    }
+
+    function renderAccountsTable() {
+      const tbody = document.getElementById("accountsTableBody");
+      const accounts = loadAccounts();
+      const phones = Object.keys(accounts);
+      if (!phones.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">No registered phone accounts yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = phones.map((p) => {
+        const d = accounts[p].data || {};
+        const b = Number(d.siteBalance || 0).toFixed(2);
+        const plan = d.planActive && Number(d.activePlanAmount) > 0 ? `${Number(d.activePlanAmount).toFixed(0)} USDT Active` : "Inactive";
+        return `
+          <tr>
+            <td style="font-family:monospace;">${p}</td>
+            <td>${b} USDT</td>
+            <td>${plan}</td>
+            <td><button class="btn-secondary btn-sm" onclick="selectPhoneTarget('${p}')">Manage</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function selectPhoneTarget(phone) {
+      selectedTarget = "PHONE:" + phone;
+      populateAccountDropdown();
+      loadTargetState();
+      renderStats();
+      renderRecords();
+      showToast("Managing account " + phone);
+    }
+
+    function onTargetAccountChange() {
+      selectedTarget = document.getElementById("targetAccountSelect").value;
+      loadTargetState();
+      renderStats();
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const tbody = document.getElementById("adminRecordsBody");
+      const records = currentState.records || [];
+      if (!records.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">No records found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = records.map((r, idx) => {
+        const pillClass = r.status === "Approved" ? "approved" : r.status === "Rejected" ? "rejected" : "pending";
+        const shortTx = r.txid ? `${String(r.txid).slice(0, 10)}...${String(r.txid).slice(-6)}` : "-";
+        const isDeposit = r.kind !== "Withdrawal";
+        return `
+          <tr>
+            <td style="font-family:monospace;">${r.id || "REC-" + idx}</td>
+            <td>${r.kind}</td>
+            <td>${r.user || "-"}</td>
+            <td><strong>${Number(r.amount || 0).toFixed(2)} USDT</strong></td>
+            <td style="font-family:monospace;">${shortTx}</td>
+            <td><span class="status-pill ${pillClass}">${r.status}</span></td>
+            <td>
+              <div class="action-row">
+                ${isDeposit && r.status !== "Approved" ? `<button class="btn-primary btn-sm" onclick="approveDeposit(${idx})">Approve &amp; Activate</button>` : ""}
+                ${r.status !== "Rejected" ? `<button class="btn-danger btn-sm" onclick="rejectRecord(${idx})">Reject</button>` : ""}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function approveDeposit(index) {
+      const rec = currentState.records[index];
+      if (!rec) return;
+      const amt = Number(rec.amount || 0);
+      if (rec.status !== "Approved") {
+        rec.status = "Approved";
+        currentState.siteBalance = Number((Number(currentState.siteBalance || 0) + amt).toFixed(2));
+        currentState.addedFund = Number((Number(currentState.addedFund || 0) + amt).toFixed(2));
+        currentState.activePlanAmount = amt;
+        currentState.planActive = true;
+      }
+      persistTargetState();
+      renderStats();
+      renderAccountsTable();
+      renderRecords();
+      showToast(`Approved ${amt.toFixed(2)} USDT & activated plan.`);
+    }
+
+    function rejectRecord(index) {
+      const rec = currentState.records[index];
+      if (!rec) return;
+      rec.status = "Rejected";
+      persistTargetState();
+      renderRecords();
+      showToast("Record marked as Rejected.");
+    }
+
+    function applyManualBalance(e) {
+      e.preventDefault();
+      const val = Number(document.getElementById("manualBalanceInput").value);
+      if (isNaN(val) || val < 0) return;
+      currentState.siteBalance = Number(val.toFixed(2));
+      persistTargetState();
+      renderStats();
+      renderAccountsTable();
+      showToast(`Customer balance updated to ${val.toFixed(2)} USDT.`);
+    }
+
+    function applyManualPlan(e) {
+      e.preventDefault();
+      const planAmt = Number(document.getElementById("manualPlanAmt").value);
+      const active = document.getElementById("manualPlanActive").value === "true";
+      currentState.activePlanAmount = planAmt;
+      currentState.planActive = active && planAmt > 0;
+      if (currentState.planActive && Number(currentState.addedFund || 0) < planAmt) {
+        currentState.addedFund = planAmt;
+      }
+      persistTargetState();
+      renderStats();
+      renderAccountsTable();
+      showToast(currentState.planActive ? `Plan activated: ${planAmt} USDT` : "Plan set to Inactive");
+    }
+
+    function creditOneDay() {
+      const planAmt = Number(currentState.activePlanAmount || 0);
+      if (!currentState.planActive || planAmt <= 0) {
+        showToast("Activate a plan first.");
+        return;
+      }
+      const daily = Number((planAmt * 0.01).toFixed(2));
+      currentState.dailyReturnEarned = Number(((Number(currentState.dailyReturnEarned) || 0) + daily).toFixed(2));
+      currentState.siteBalance = Number((Number(currentState.siteBalance || 0) + daily).toFixed(2));
+      persistTargetState();
+      renderStats();
+      renderAccountsTable();
+      showToast(`Credited +${daily.toFixed(2)} USDT (1% daily return).`);
+    }
+
+    function resetTargetState() {
+      currentState = structuredClone(defaultState);
+      persistTargetState();
+      renderStats();
+      renderAccountsTable();
+      renderRecords();
+      showToast("Target state reset.");
+    }
+
+    function refreshAll() {
+      populateAccountDropdown();
+      loadTargetState();
+      renderStats();
+      renderAccountsTable();
+      renderRecords();
+      showToast("Synced with browser storage.");
+    }
+
+    window.addEventListener("storage", () => {
+      populateAccountDropdown();
+      loadTargetState();
+      renderStats();
+      renderAccountsTable();
+      renderRecords();
+    });
+
+    refreshAll();
+  </script>
+</body>
+</html>
