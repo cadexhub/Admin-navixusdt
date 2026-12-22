@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NavixUSDT — Admin Panel</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: #111827;
+      --card-2: #172033;
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.08), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 18, 0.9);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px 14px;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #041d14;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    .nav-select {
+      width: auto;
+      min-width: 165px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.96), rgba(13, 19, 31, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .metric-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .filter-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+    }
+
+    .filter-btn.active {
+      background: var(--accent-soft);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .pending { background: var(--warn-bg); color: var(--warn); }
+    .approved { background: var(--accent-soft); color: #34d399; }
+    .rejected { background: var(--danger-bg); color: var(--danger); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 18, 0.96);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .lock-overlay.open {
+      display: flex;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <div class="brand">Navix<span>USDT</span> Admin</div>
+      <div class="nav-controls">
+        <select id="topCustomerSelect" class="nav-select" onchange="onTopCustomerChange()"></select>
+        <button class="btn-secondary btn-sm" onclick="refreshAll()">Refresh</button>
+        <button class="btn-danger btn-sm" onclick="lockPanel()">Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Metrics -->
+    <div class="grid-4">
+      <div class="card">
+        <div class="metric-label">Pending Deposits</div>
+        <div class="metric-value" id="metricPending">0</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Approved Volume</div>
+        <div class="metric-value" id="metricVolume">0.00 USDT</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Active Balance (Selected)</div>
+        <div class="metric-value" id="metricBalance">0.00 USDT</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Min. Withdrawal (10%)</div>
+        <div class="metric-value" id="metricMinWithdraw">0.00 USDT</div>
+      </div>
+    </div>
+
+    <!-- Custom Balance Adjust + Plan Upgrade -->
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="font-size:1.05rem;">Adjust Customer Balance</h3>
+        <p class="muted" style="margin-top:3px;">
+          Add, subtract, or set exact <strong>siteBalance</strong> for any customer account.
+        </p>
+
+        <label for="adjCustomerSelect">Customer Account</label>
+        <select id="adjCustomerSelect" onchange="updateAdjPreview()"></select>
+        <div class="muted" id="adjCurrentInfo" style="margin-top:5px;font-size:0.8rem;"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="adjMode">Action</label>
+            <select id="adjMode">
+              <option value="add">Add (+ USDT)</option>
+              <option value="sub">Subtract (- USDT)</option>
+              <option value="set">Set Exact (= USDT)</option>
+            </select>
+          </div>
+          <div>
+            <label for="adjAmount">Amount (USDT)</label>
+            <input id="adjAmount" type="number" step="0.01" min="0" placeholder="e.g. 500.00" />
+          </div>
+        </div>
+
+        <label for="adjNote">Note / Reason (Optional)</label>
+        <input id="adjNote" type="text" placeholder="e.g. Bonus / manual adjustment" />
+
+        <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="applyCustomBalance()">
+          Update Customer Balance
+        </button>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.05rem;">Upgrade Customer Plan</h3>
+        <p class="muted" style="margin-top:3px;">
+          Manually activate or upgrade a customer's <strong>activePlanAmount</strong> (1% daily / 30% monthly).
+        </p>
+
+        <label for="upgCustomerSelect">Customer Account</label>
+        <select id="upgCustomerSelect" onchange="updateUpgPreview()"></select>
+        <div class="muted" id="upgCurrentInfo" style="margin-top:5px;font-size:0.8rem;"></div>
+
+        <label for="upgTierSelect">Select Plan Tier</label>
+        <select id="upgTierSelect" onchange="onTierChange()">
+          <option value="99">Starter — 99 USDT (0.99/day • 29.70/mo)</option>
+          <option value="199">Standard — 199 USDT (1.99/day • 59.70/mo)</option>
+          <option value="299">Growth — 299 USDT (2.99/day • 89.70/mo)</option>
+          <option value="499">Popular — 499 USDT (4.99/day • 149.70/mo)</option>
+          <option value="999">Premier — 999 USDT (9.99/day • 299.70/mo)</option>
+          <option value="custom">Custom Amount…</option>
+        </select>
+
+        <div id="upgCustomWrap" style="display:none;">
+          <label for="upgCustomAmt">Custom Plan Amount (USDT)</label>
+          <input id="upgCustomAmt" type="number" step="0.01" min="1" placeholder="e.g. 1500" />
+        </div>
+
+        <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="applyPlanUpgrade()">
+          Upgrade Customer Plan
+        </button>
+      </div>
+    </div>
+
+    <!-- Deposits & Activity Table -->
+    <div class="card" style="margin-top:16px;">
+      <h3 style="font-size:1.05rem;">Customer Deposits &amp; Activity</h3>
+      <p class="muted" style="margin-top:3px;">
+        Approving a <strong>Plan Deposit</strong> auto-credits <code>siteBalance</code>, increments <code>addedFund</code>, upgrades <code>activePlanAmount</code> (if higher), activates 1% daily returns, and syncs to <code>index.html</code>.
+      </p>
+
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="All" onclick="setFilter('All')">All</button>
+        <button class="filter-btn" data-filter="Pending" onclick="setFilter('Pending')">Pending</button>
+        <button class="filter-btn" data-filter="Approved" onclick="setFilter('Approved')">Approved</button>
+        <button class="filter-btn" data-filter="Rejected" onclick="setFilter('Rejected')">Rejected</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Type / Plan</th>
+              <th>Amount</th>
+              <th>TXID / Note</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="activityTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- PIN Lock Modal -->
+  <div class="lock-overlay" id="lockOverlay">
+    <div class="lock-card">
+      <h3 style="margin-bottom:6px;">Admin Locked</h3>
+      <p class="muted" style="margin-bottom:14px;">Enter 4-digit Admin PIN</p>
+      <input id="pinInput" type="password" maxlength="8" placeholder="PIN" style="text-align:center;font-size:1.1rem;letter-spacing:0.2em;" />
+      <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="unlockPanel()">Unlock Admin</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ACCOUNTS_KEY = "navixusdt_customer_accounts_v1";
+    const SESSION_KEY = "navixusdt_active_session_v1";
+    const STORAGE_KEY = "navixusdt_simple_state_v1";
+    const ADMIN_PIN = "9799";
+
+    let currentFilter = "All";
+    let selectedPhone = "";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function loadAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    function syncActiveSessionIfMatch(phone, data) {
+      const activeSession = localStorage.getItem(SESSION_KEY) || "";
+      if (activeSession === phone) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+    }
+
+    function ensureDataShape(d) {
+      return {
+        siteBalance: Number(d?.siteBalance || 0),
+        addedFund: Number(d?.addedFund || 0),
+        dailyReturnEarned: Number(d?.dailyReturnEarned || 0),
+        activePlanAmount: Number(d?.activePlanAmount || 0),
+        planActive: Boolean(d?.planActive),
+        lastSimulateAt: Number(d?.lastSimulateAt || 0),
+        records: Array.isArray(d?.records) ? d.records : []
+      };
+    }
+
+    function populateCustomerDropdowns() {
+      const accounts = loadAccounts();
+      const phones = Object.keys(accounts);
+
+      if (!selectedPhone || !accounts[selectedPhone]) {
+        const activeSession = localStorage.getItem(SESSION_KEY) || "";
+        selectedPhone = (activeSession && accounts[activeSession]) ? activeSession : (phones[0] || "");
+      }
+
+      const ids = ["topCustomerSelect", "adjCustomerSelect", "upgCustomerSelect"];
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!phones.length) {
+          el.innerHTML = `<option value="">No customers yet</option>`;
+          return;
+        }
+        el.innerHTML = phones.map((p) => {
+          const bal = Number(accounts[p]?.data?.siteBalance || 0).toFixed(2);
+          const label = id === "topCustomerSelect" ? p : `${p} (${bal} USDT)`;
+          return `<option value="${escapeHtml(p)}" ${p === selectedPhone ? "selected" : ""}>${escapeHtml(label)}</option>`;
+        }).join("");
+      });
+    }
+
+    function onTopCustomerChange() {
+      selectedPhone = document.getElementById("topCustomerSelect").value;
+      renderAll();
+    }
+
+    function updateAdjPreview() {
+      const phone = document.getElementById("adjCustomerSelect").value;
+      const accounts = loadAccounts();
+      const d = ensureDataShape(accounts[phone]?.data);
+      const minW = (d.siteBalance * 0.10).toFixed(2);
+      document.getElementById("adjCurrentInfo").innerHTML =
+        `Current: <strong style="color:#10b981;">${d.siteBalance.toFixed(2)} USDT</strong> • Min. Withdraw (10%): <strong>${minW} USDT</strong>`;
+    }
+
+    function updateUpgPreview() {
+      const phone = document.getElementById("upgCustomerSelect").value;
+      const accounts = loadAccounts();
+      const d = ensureDataShape(accounts[phone]?.data);
+      const daily = (d.activePlanAmount * 0.01).toFixed(2);
+      document.getElementById("upgCurrentInfo").innerHTML =
+        `Active Plan: <strong style="color:#10b981;">${d.activePlanAmount.toFixed(2)} USDT</strong> (${d.planActive ? "Active" : "Inactive"}) • Daily: <strong>${daily} USDT</strong>`;
+    }
+
+    function onTierChange() {
+      const isCustom = document.getElementById("upgTierSelect").value === "custom";
+      document.getElementById("upgCustomWrap").style.display = isCustom ? "block" : "none";
+    }
+
+    function renderMetricsAndTable() {
+      const accounts = loadAccounts();
+      const acct = accounts[selectedPhone];
+      const d = ensureDataShape(acct?.data);
+
+      const pendingCount = d.records.filter((r) => r.kind !== "Withdrawal" && r.status === "Pending").length;
+      const approvedVol = d.records
+        .filter((r) => r.kind === "Plan Deposit" && r.status === "Approved")
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+
+      document.getElementById("metricPending").textContent = String(pendingCount);
+      document.getElementById("metricVolume").textContent = `${approvedVol.toFixed(2)} USDT`;
+      document.getElementById("metricBalance").textContent = `${d.siteBalance.toFixed(2)} USDT`;
+      document.getElementById("metricMinWithdraw").textContent = `${(d.siteBalance * 0.10).toFixed(2)} USDT`;
+
+      const tbody = document.getElementById("activityTableBody");
+      const filtered = currentFilter === "All"
+        ? d.records
+        : d.records.filter((r) => r.status === currentFilter);
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">No records for this filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r) => {
+        const pillClass = r.status === "Approved" ? "approved" : r.status === "Rejected" ? "rejected" : "pending";
+        const shortTx = r.txid && r.txid.length > 18
+          ? `${r.txid.slice(0, 10)}...${r.txid.slice(-6)}`
+          : (r.txid || "-");
+        const actions = r.status === "Pending"
+          ? `
+            <button class="btn-primary btn-sm" onclick="decideRecord('${escapeHtml(r.id)}', 'Approved')">Approve</button>
+            <button class="btn-danger btn-sm" onclick="decideRecord('${escapeHtml(r.id)}', 'Rejected')">Reject</button>
+          `
+          : `<span class="muted">${escapeHtml(r.status)}</span>`;
+
+        return `
+          <tr>
+            <td>${escapeHtml(r.kind)}</td>
+            <td><strong>${Number(r.amount || 0).toFixed(2)} USDT</strong></td>
+            <td style="font-family:monospace;">${escapeHtml(shortTx)}</td>
+            <td><span class="status-pill ${pillClass}">${escapeHtml(r.status)}</span></td>
+            <td style="white-space:nowrap;">${actions}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function decideRecord(recordId, decision) {
+      const accounts = loadAccounts();
+      if (!selectedPhone || !accounts[selectedPhone]) return;
+      const d = ensureDataShape(accounts[selectedPhone].data);
+      const rec = d.records.find((r) => r.id === recordId);
+      if (!rec || rec.status !== "Pending") return;
+
+      rec.status = decision;
+
+      if (decision === "Approved" && rec.kind !== "Withdrawal") {
+        const amt = Number(rec.amount || 0);
+        d.siteBalance = Number((d.siteBalance + amt).toFixed(2));
+        d.addedFund = Number((d.addedFund + amt).toFixed(2));
+        d.planActive = true;
+        if (amt > d.activePlanAmount) {
+          d.activePlanAmount = amt;
+        }
+        showToast(`Approved ${amt.toFixed(2)} USDT — Balance credited & plan active`);
+      } else {
+        showToast(`Marked ${recordId} as ${decision}`);
+      }
+
+      accounts[selectedPhone].data = d;
+      saveAccounts(accounts);
+      syncActiveSessionIfMatch(selectedPhone, d);
+      renderAll();
+    }
+
+    function applyCustomBalance() {
+      const phone = document.getElementById("adjCustomerSelect").value;
+      const mode = document.getElementById("adjMode").value;
+      const amount = Number(document.getElementById("adjAmount").value);
+      const note = document.getElementById("adjNote").value.trim() || "Admin Adjustment";
+
+      if (!phone) return showToast("Select a customer account");
+      if (isNaN(amount) || amount < 0 || (mode !== "set" && amount === 0)) {
+        return showToast("Enter a valid USDT amount");
+      }
+
+      const accounts = loadAccounts();
+      if (!accounts[phone]) return showToast("Account not found");
+
+      const d = ensureDataShape(accounts[phone].data);
+      const oldBal = d.siteBalance;
+      let newBal = oldBal;
+      if (mode === "add") newBal = oldBal + amount;
+      else if (mode === "sub") newBal = Math.max(0, oldBal - amount);
+      else if (mode === "set") newBal = amount;
+
+      d.siteBalance = Number(newBal.toFixed(2));
+      d.records.unshift({
+        id: "ADJ-" + Date.now().toString().slice(-6),
+        kind: mode === "sub" ? "Balance Deduct" : mode === "set" ? "Balance Set" : "Balance Credit",
+        user: phone,
+        amount: Number(Math.abs(newBal - oldBal).toFixed(2)),
+        txid: note,
+        status: "Approved"
+      });
+
+      accounts[phone].data = d;
+      saveAccounts(accounts);
+      syncActiveSessionIfMatch(phone, d);
+
+      document.getElementById("adjAmount").value = "";
+      document.getElementById("adjNote").value = "";
+      selectedPhone = phone;
+      renderAll();
+      showToast(`Balance updated: ${oldBal.toFixed(2)} → ${d.siteBalance.toFixed(2)} USDT`);
+    }
+
+    function applyPlanUpgrade() {
+      const phone = document.getElementById("upgCustomerSelect").value;
+      const tier = document.getElementById("upgTierSelect").value;
+      const newPlan = tier === "custom"
+        ? Number(document.getElementById("upgCustomAmt").value)
+        : Number(tier);
+
+      if (!phone) return showToast("Select a customer account");
+      if (isNaN(newPlan) || newPlan <= 0) return showToast("Enter a valid plan amount");
+
+      const accounts = loadAccounts();
+      if (!accounts[phone]) return showToast("Account not found");
+
+      const d = ensureDataShape(accounts[phone].data);
+      const oldPlan = d.activePlanAmount;
+      d.activePlanAmount = Number(newPlan.toFixed(2));
+      d.planActive = true;
+      d.records.unshift({
+        id: "UPG-" + Date.now().toString().slice(-6),
+        kind: "Plan Upgrade",
+        user: phone,
+        amount: d.activePlanAmount,
+        txid: `Upgraded from ${oldPlan.toFixed(2)} to ${d.activePlanAmount.toFixed(2)} USDT`,
+        status: "Approved"
+      });
+
+      accounts[phone].data = d;
+      saveAccounts(accounts);
+      syncActiveSessionIfMatch(phone, d);
+
+      document.getElementById("upgCustomAmt").value = "";
+      selectedPhone = phone;
+      renderAll();
+      showToast(`Upgraded ${phone} plan to ${d.activePlanAmount.toFixed(2)} USDT`);
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.filter === f);
+      });
+      renderMetricsAndTable();
+    }
+
+    function lockPanel() {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("lockOverlay").classList.add("open");
+    }
+
+    function unlockPanel() {
+      const pin = document.getElementById("pinInput").value;
+      if (pin === ADMIN_PIN) {
+        document.getElementById("lockOverlay").classList.remove("open");
+        showToast("Admin unlocked");
+      } else {
+        showToast("Incorrect PIN");
+      }
+    }
+
+    function renderAll() {
+      populateCustomerDropdowns();
+      updateAdjPreview();
+      updateUpgPreview();
+      renderMetricsAndTable();
+    }
+
+    function refreshAll() {
+      renderAll();
+      showToast("Data refreshed");
+    }
+
+    window.addEventListener("storage", renderAll);
+    renderAll();
+  </script>
+</body>
+</html>
